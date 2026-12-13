@@ -1,0 +1,2 @@
+# umar
+kesim yuzasi
