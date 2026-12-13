@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Geometriya Studiyasi</title>
+<style>
+:root{--bg:#0b1020;--bg2:#131a33;--card:rgba(24,32,62,.88);--line:rgba(148,163,255,.18);--txt:#eef1ff;--mut:#98a2c8;--a:#7c6cff;--b:#22d3ee;--grid:rgba(148,163,255,.09);--seg:#fbbf24}
+.light{--bg:#f3f5ff;--bg2:#fff;--card:rgba(255,255,255,.92);--line:rgba(60,70,150,.16);--txt:#1a2040;--mut:#636c93;--grid:rgba(60,70,150,.09);--seg:#d97706}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,var(--a),var(--b),var(--a));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 5s linear infinite}
+@keyframes flow{to{background-position:200%}}
+button{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+button:active{transform:scale(.92)}
+.ic{width:36px;height:36px;font-size:17px}
+#main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 12px;pointer-events:none}
+#make{position:absolute;bottom:10px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;pointer-events:none;white-space:nowrap;padding:11px 22px;font-weight:700;color:#fff;border:0;border-radius:30px;background:linear-gradient(90deg,var(--a),var(--b));transition:.35s cubic-bezier(.3,1.6,.5,1)}
+#make.on{transform:translateX(-50%);opacity:1;pointer-events:auto;animation:glow 1.6s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--a)}50%{box-shadow:0 0 26px var(--b)}}
+#fit{position:absolute;right:8px;bottom:10px}
+aside{background:var(--bg2);border-top:1px solid var(--line);display:flex;flex-direction:column}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.tools button{padding:6px 0;font-size:11px;display:flex;flex-direction:column;align-items:center}
+.tools b{font-size:18px}
+button.sel{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:transparent;box-shadow:0 4px 18px rgba(124,108,255,.45)}
+.tabs{display:flex;gap:4px;padding:0 8px}
+.tabs button{flex:1;padding:6px 0;font-size:12px}
+#panel{height:128px;overflow:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.page{display:none;grid-template-columns:repeat(3,1fr);gap:6px;animation:up .3s}
+.page.on{display:grid}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.page button{padding:9px 4px;font-size:12px}
+#info{display:block;font-size:13px;line-height:1.7}
+#info:not(.on){display:none}
+#info em{color:var(--mut);font-style:normal}
+#toast{position:fixed;top:56px;left:50%;transform:translate(-50%,-20px);opacity:0;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;transition:.3s;pointer-events:none;z-index:5;width:max-content;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:800px){#main{flex-direction:row}aside{width:340px;border-top:0;border-left:1px solid var(--line)}#panel{height:auto;flex:1}.tools{grid-template-columns:repeat(2,1fr)}}
+#main3{display:none}
+body.d3 #main{display:none}
+body.d3 #main3{display:flex}
+body.d3 #undo,body.d3 #redo,body.d3 #play,body.d3 #clear{display:none}
+#main3{flex:1;flex-direction:column;min-height:0}
+#stage3{flex:1;position:relative;min-height:0}
+#mode3{height:36px;padding:0 12px;font-weight:800;font-size:13px;color:#fff;border:0;background:linear-gradient(135deg,var(--a),var(--b))}
+header h1{margin-right:auto;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.grid3 button{padding:8px 3px;font-size:12px}
+#side3{height:min(44vh,330px);overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+.sl{display:flex;align-items:center;gap:8px;padding:3px 12px;font-size:12px;color:var(--mut)}
+.sl span{width:74px}.sl input{flex:1;accent-color:var(--a)}
+#info3{padding:6px 12px 12px;font-size:13px;line-height:1.7}
+#info3 em{color:var(--mut);font-style:normal}
+@media(min-width:800px){#main3{flex-direction:row}#side3{height:auto}}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px 6px}
+.seg2 button{padding:8px 0;font-size:13px;font-weight:600}
+#secbox{display:none;padding:0 8px 4px}
+#secbox .grid3{padding:6px 0 0}
+.note{font-size:12px;color:var(--mut);line-height:1.5;padding:2px 2px 2px}
+#steps3{display:none;position:absolute;left:8px;right:8px;bottom:8px;max-height:50%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 30px rgba(0,0,0,.35);animation:up .3s;user-select:text;-webkit-user-select:text}
+#steps3 .sh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#steps3 .sh b{flex:1;color:#f472b6;font-size:14px}
+#steps3 .sh span{color:var(--mut);font-size:12px}
+#steps3 .sh button{width:28px;height:28px}
+#steps3 .sb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+#steps3 .sb button{padding:7px 0;font-size:13px}
+#steps3 button:disabled{opacity:.4}
+#steps3 b{color:var(--txt)}
+#solids{display:flex;overflow-x:auto;gap:6px;padding:8px}#solids button{flex:0 0 auto;padding:8px 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <h1>✦ Geometriya</h1>
+ <button id="mode3">3D</button>
+ <button class="ic" id="undo" title="Orqaga">↶</button>
+ <button class="ic" id="redo" title="Oldinga">↷</button>
+ <button class="ic" id="play" title="Qayta chizib ko'rsatish">▶</button>
+ <button class="ic" id="theme" title="Mavzu">☀</button>
+ <button class="ic" id="clear" title="Tozalash">🗑</button>
+</header>
+<div id="main">
+ <div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hint"></div>
+  <button id="make">✨ Shakl yaratish</button>
+  <button class="ic" id="fit" title="Markazga">⛶</button>
+ </div>
+ <aside>
+  <div class="tools">
+   <button data-mode="point" class="sel"><b>●</b>Nuqta</button>
+   <button data-mode="seg"><b>╱</b>Kesma</button>
+   <button data-mode="move"><b>✥</b>Surish</button>
+   <button data-mode="del"><b>✕</b>O'chirish</button>
+  </div>
+  <div class="tabs">
+   <button data-tab="build" class="sel">Yasash</button>
+   <button data-tab="shapes">Shakllar</button>
+   <button data-tab="info">Ma'lumot</button>
+   <button data-tab="set">Sozlama</button>
+  </div>
+  <div id="panel">
+   <div class="page on" id="build">
+    <button data-build="diag">Diagonallar</button>
+    <button data-build="median">Medianalar</button>
+    <button data-build="height">Balandliklar</button>
+    <button data-build="bis">Bissektrisalar</button>
+    <button data-build="mid">O'rta chiziqlar</button>
+    <button data-build="center">Markazdan kesma</button>
+    <button data-build="circum">Tashqi aylana</button>
+    <button data-build="in">Ichki aylana</button>
+    <button data-build="clean">Kesmalarni o'chirish</button>
+   </div>
+   <div class="page" id="shapes">
+    <button data-shape="tri">△ Uchburchak</button>
+    <button data-shape="right">◺ To'g'ri burchakli</button>
+    <button data-shape="sq">□ Kvadrat</button>
+    <button data-shape="rect">▭ To'rtburchak</button>
+    <button data-shape="para">▱ Parallelogramm</button>
+    <button data-shape="trap">⏢ Trapetsiya</button>
+    <button data-shape="5">⬠ Beshburchak</button>
+    <button data-shape="6">⬡ Oltiburchak</button>
+    <button data-shape="8">⯃ Sakkizburchak</button>
+   </div>
+   <div class="page" id="info"></div>
+   <div class="page" id="set">
+    <button data-opt="len" class="sel">Uzunliklar</button>
+    <button data-opt="ang" class="sel">Burchaklar</button>
+    <button data-opt="grid" class="sel">Katak</button>
+    <button data-opt="snap">Katakka yopishish</button>
+    <button id="png">📷 Rasm saqlash</button>
+   </div>
+  </div>
+ </aside>
+</div>
+<div id="main3">
+ <div id="stage3">
+  <canvas id="c3"></canvas>
+  <div id="hint3" style="position:absolute;top:8px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut);pointer-events:none;padding:0 8px">Suring: aylantirish · 2 ta nuqtani bosing: kesma</div>
+  <div id="steps3">
+   <div class="sh"><b id="stT"></b><span id="stN"></span><button id="stPl" class="sel" title="Yoq tekisliklarini ko'rsatish">▱</button><button id="stX">✕</button></div>
+   <div id="stH"></div>
+   <div class="sb"><button id="stP">◀ Oldingi</button><button id="stA">▶ Avto</button><button id="stNx">Keyingi ▶</button></div>
+  </div>
+ </div>
+ <aside id="side3">
+  <div class="grid3" id="solids"></div>
+  <div class="seg2"><button id="mdSeg" class="sel">╱ Kesma</button><button id="mdSec">◈ Kesim nuqtalari</button></div>
+  <div id="secbox">
+   <div class="note">Jism qirrasiga bosib nuqta qo'ying, nuqtani sudrab qirra bo'ylab suring. 3 ta nuqtadan boshlab kesim yuzi hosil bo'ladi.</div>
+   <div class="grid3">
+    <button id="smp">🎲 Namuna</button>
+    <button id="unp">↶ Nuqtani olish</button>
+    <button id="cpt">Tozalash</button>
+    <button id="how">❓ Qanday yasaldi?</button>
+    <button id="hid">👁 Qism: bor</button>
+    <button id="plb">▱ Tekislik</button>
+    <button id="snp" class="sel">Qadam 0.1</button>
+   </div>
+  </div>
+  <label class="sl"><span>Balandlik</span><input type="range" id="hgt" min="1" max="8" step="0.5" value="4"></label>
+  <label class="sl"><span>Gorizontal kesim</span><input type="range" id="cut" min="0" max="100" value="0"></label>
+  <label class="sl"><span>Yoqlarni ochish</span><input type="range" id="exp" min="0" max="100" value="0"></label>
+  <div class="grid3">
+   <button id="dg">Diagonallar</button>
+   <button id="ax">Balandlik o'qi</button>
+   <button id="clr3">Kesmalarni o'chirish</button>
+   <button id="pr">2D → Prizma</button>
+   <button id="py">2D → Piramida</button>
+   <button id="spin" class="sel">⟳ Aylanish</button>
+  </div>
+  <div id="info3"></div>
+ </aside>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#c'),ctx=cv.getContext('2d');
+const U=40,COLORS=['#7c6cff','#22d3ee','#f472b6','#34d399','#fb923c'];
+const empty=()=>({p:{},shapes:[],segs:[],circ:[],n:0,l:0});
+let S=empty(),hist=[],fut=[],mode='point',first=null,sel=null,W=0,H=0;
+let view={k:1,x:0,y:0},born={},fx=[];
+const opt={len:true,ang:true,grid:true,snap:false};
+
+/* ---------- geometriya ---------- */
+const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),dot=(a,b)=>a.x*b.x+a.y*b.y,cross=(a,b)=>a.x*b.y-a.y*b.x;
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const projT=(p,a,b)=>{const d=sub(b,a);return dot(sub(p,a),d)/(dot(d,d)||1)};
+function meet(a,b,c,d){const r=sub(b,a),s=sub(d,c),den=cross(r,s);if(Math.abs(den)<1e-9)return null;
+ const t=cross(sub(c,a),s)/den,u=cross(sub(c,a),r)/den;return{t,u,x:a.x+r.x*t,y:a.y+r.y*t}}
+function pos(id){const q=S.p[id];
+ if(q.t==='free')return{x:q.x,y:q.y};
+ if(q.t==='on')return lerp(pos(q.a),pos(q.b),q.k);
+ if(q.t==='x'){const a=pos(q.a),b=pos(q.b);return meet(a,b,pos(q.c),pos(q.d))||lerp(a,b,.5)}
+ if(q.t==='foot'){const a=pos(q.a),b=pos(q.b);return lerp(a,b,projT(pos(q.v),a,b))}
+ if(q.t==='bis'){const v=pos(q.v),a=pos(q.a),b=pos(q.b),m=dist(v,a),n=dist(v,b);return lerp(a,b,m/(m+n||1))}
+ if(q.t==='cen'){const a=q.of.map(pos);return mul(a.reduce(add,{x:0,y:0}),1/a.length)}
+}
+const area=P=>P.reduce((s,a,i)=>s+cross(a,P[(i+1)%P.length]),0)/2;
+function selfCross(P){const n=P.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;
+ const m=meet(P[i],P[(i+1)%n],P[j],P[(j+1)%n]);if(m&&m.t>0&&m.t<1&&m.u>0&&m.u<1)return true}return false}
+function inside(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];
+ if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function angle(P,i){const n=P.length,v=P[i],a=sub(P[(i+n-1)%n],v),b=sub(P[(i+1)%n],v);
+ let g=Math.acos(Math.max(-1,Math.min(1,dot(a,b)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)||1))));
+ if(!inside(add(v,mul(add(mul(a,1/Math.hypot(a.x,a.y)),mul(b,1/Math.hypot(b.x,b.y))),.5)),P)&&g<Math.PI-.01)g=2*Math.PI-g;
+ return g*180/Math.PI}
+function circum(a,b,c){const d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));if(Math.abs(d)<1e-6)return null;
+ const q=p=>p.x*p.x+p.y*p.y;
+ const o={x:(q(a)*(b.y-c.y)+q(b)*(c.y-a.y)+q(c)*(a.y-b.y))/d,y:(q(a)*(c.x-b.x)+q(b)*(a.x-c.x)+q(c)*(b.x-a.x))/d};
+ return{...o,r:dist(o,a)}}
+function circleOf(c){const P=c.pts.map(pos),n=P.length;
+ if(c.type==='circum'){const o=circum(...P.slice(0,3));return o&&P.every(p=>Math.abs(dist(o,p)-o.r)<1.5)?o:null}
+ const bis=i=>{const v=P[i],a=sub(P[(i+n-1)%n],v),b=sub(P[(i+1)%n],v);return[v,add(v,add(mul(a,1/Math.hypot(a.x,a.y)),mul(b,1/Math.hypot(b.x,b.y))))]};
+ const o=meet(...bis(0),...bis(1));if(!o)return null;
+ const ds=P.map((a,i)=>{const b=P[(i+1)%n];return dist(o,lerp(a,b,projT(o,a,b)))});
+ return ds.every(d=>Math.abs(d-ds[0])<1.5)?{x:o.x,y:o.y,r:ds[0]}:null}
+
+/* ---------- holat ---------- */
+const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function newPoint(data){const id='p'+(++S.n),i=S.l++;
+ S.p[id]={...data,name:LET[i%26]+(i>=26?Math.floor(i/26):'')};born[id]=performance.now();return id}
+const key=(a,b)=>'s'+[a,b].sort().join('-');
+const edges=()=>{const E=[];S.shapes.forEach(s=>s.pts.forEach((a,i)=>E.push([a,s.pts[(i+1)%s.pts.length]])));S.segs.forEach(s=>E.push([s.a,s.b]));return E};
+function addSeg(a,b,delay=0){if(a===b||edges().some(e=>key(...e)===key(a,b))||dist(pos(a),pos(b))<2)return false;
+ S.segs.push({a,b});born[key(a,b)]=performance.now()+delay;return true}
+function save(){try{localStorage.setItem('geo-studio',JSON.stringify(S))}catch(e){}}
+function snapshot(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[]}
+function commit(){save();ui()}
+function undo(from,to){if(!from.length)return toast('Boshqa qadam yo\'q');to.push(JSON.stringify(S));S=JSON.parse(from.pop());first=null;commit()}
+const used=id=>S.shapes.some(s=>s.pts.includes(id))||S.segs.some(s=>s.a===id||s.b===id);
+const pending=()=>Object.keys(S.p).filter(id=>S.p[id].t==='free'&&!used(id));
+function remove(id){const dead=new Set([id]);let more=true;
+ while(more){more=false;for(const[k,q]of Object.entries(S.p))if(!dead.has(k)&&[q.a,q.b,q.c,q.d,q.v,...(q.of||[])].some(r=>dead.has(r))){dead.add(k);more=true}}
+ S.segs=S.segs.filter(s=>!dead.has(s.a)&&!dead.has(s.b));
+ S.circ=S.circ.filter(c=>!c.pts.some(p=>dead.has(p)));
+ S.shapes.forEach(s=>s.pts=s.pts.filter(p=>!dead.has(p)));S.shapes=S.shapes.filter(s=>s.pts.length>2);
+ dead.forEach(k=>delete S.p[k])}
+
+/* ---------- topish va yopishish ---------- */
+const toW=(x,y)=>({x:(x-view.x)/view.k,y:(y-view.y)/view.k});
+const hitPoint=w=>{let best=null,d=20/view.k;for(const id in S.p){const e=dist(w,pos(id));if(e<d){d=e;best=id}}return best};
+function hitEdge(w){let best=null,d=16/view.k;for(const[a,b]of edges()){const A=pos(a),B=pos(b),t=Math.max(0,Math.min(1,projT(w,A,B))),e=dist(w,lerp(A,B,t));if(e<d){d=e;best={a,b,t}}}return best}
+function pick(w){const h=hitPoint(w);if(h)return h;
+ const E=edges();let best=null,d=18/view.k;
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const[a,b]=E[i],[c,e]=E[j];if([c,e].includes(a)||[c,e].includes(b))continue;
+  const m=meet(pos(a),pos(b),pos(c),pos(e));if(m&&m.t>.01&&m.t<.99&&m.u>.01&&m.u<.99&&dist(m,w)<d){d=dist(m,w);best={t:'x',a,b,c,d:e}}}
+ if(best){snapshot();return newPoint(best)}
+ const h2=hitEdge(w);snapshot();
+ if(h2){let k=h2.t;if(Math.abs(k-.5)*dist(pos(h2.a),pos(h2.b))<14/view.k)k=.5;return newPoint({t:'on',a:h2.a,b:h2.b,k})}
+ if(opt.snap)w={x:Math.round(w.x/U)*U,y:Math.round(w.y/U)*U};
+ return newPoint({t:'free',x:w.x,y:w.y})}
+
+/* ---------- amallar ---------- */
+function makeShape(){let ids=pending();if(ids.length<2)return;snapshot();
+ if(ids.length===2){addSeg(...ids);return commit()}
+ let P=ids.map(pos);
+ if(selfCross(P)){const c=mul(P.reduce(add,{x:0,y:0}),1/P.length);ids.sort((a,b)=>Math.atan2(pos(a).y-c.y,pos(a).x-c.x)-Math.atan2(pos(b).y-c.y,pos(b).x-c.x))}
+ pushShape(ids);toast('Shakl tayyor! Endi "Kesma" yoki "Yasash"ni sinang');commit()}
+function pushShape(ids){S.shapes.push({pts:ids,col:COLORS[S.shapes.length%COLORS.length]});sel=S.shapes.length-1;
+ const t=performance.now();born['f'+ids.join()]=t;ids.forEach((a,i)=>{born[key(a,ids[(i+1)%ids.length])]=t+i*140;born[a]=t+i*140});
+ ids.map(pos).forEach(p=>burst(p))}
+function preset(type){snapshot();const c=toW(W/2,H/2),r=Math.min(W,H)*.32/view.k;let P;
+ const q=(x,y)=>({x:c.x+x*r,y:c.y+y*r});
+ if(type==='tri')P=[q(0,-1),q(.95,.7),q(-.95,.7)];
+ else if(type==='right')P=[q(-.8,-.8),q(.9,.7),q(-.8,.7)];
+ else if(type==='sq')P=[q(-.75,-.75),q(.75,-.75),q(.75,.75),q(-.75,.75)];
+ else if(type==='rect')P=[q(-1,-.6),q(1,-.6),q(1,.6),q(-1,.6)];
+ else if(type==='para')P=[q(-.6,-.6),q(1.1,-.6),q(.6,.6),q(-1.1,.6)];
+ else if(type==='trap')P=[q(-.55,-.65),q(.55,-.65),q(1.1,.65),q(-1.1,.65)];
+ else{const n=+type;P=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n+(n%2?0:Math.PI/n);return q(Math.cos(a),Math.sin(a))})}
+ S=empty();pushShape(P.map(p=>newPoint({t:'free',...p})));first=null;commit()}
+const current=()=>S.shapes[sel]||S.shapes[S.shapes.length-1];
+function build(type){const s=current();
+ if(!s)return toast('Avval shakl yarating yoki "Shakllar"dan tanlang');
+ if(type==='clean'){if(!S.segs.length&&!S.circ.length)return toast('Kesma yo\'q');snapshot();S.segs=[];S.circ=[];
+  const keep=new Set(S.shapes.flatMap(x=>x.pts));Object.keys(S.p).filter(id=>S.p[id].t!=='free'&&!keep.has(id)).forEach(id=>S.p[id]&&remove(id));return commit()}
+ const v=s.pts,n=v.length;
+ if(type==='circum'||type==='in'){const c={type,pts:[...v]};if(!circleOf(c))return toast('Bu shaklga '+(type==='in'?'ichki':'tashqi')+' aylana chizib bo\'lmaydi');
+  if(S.circ.some(x=>x.type===type&&x.pts.join()===v.join()))return toast('Aylana allaqachon bor');
+  snapshot();S.circ.push(c);born[type+v.join()]=performance.now();return commit()}
+ if((type==='height'||type==='median'||type==='bis')&&n!==3)return toast('Bu amal uchburchak uchun');
+ if(type==='diag'&&n<4)return toast('Uchburchakda diagonal yo\'q');
+ snapshot();let d=0,done=0;const go=(a,b)=>{if(addSeg(a,b,d)){d+=180;done++}};
+ const midOf=(a,b)=>Object.keys(S.p).find(id=>{const q=S.p[id];return q.t==='on'&&q.k===.5&&key(q.a,q.b)===key(a,b)})||newPoint({t:'on',a,b,k:.5});
+ if(type==='diag')for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;go(v[i],v[j])}
+ if(type==='mid'){const m=v.map((a,i)=>midOf(a,v[(i+1)%n]));m.forEach((a,i)=>go(a,m[(i+1)%n]))}
+ if(type==='center'){const o=newPoint({t:'cen',of:[...v]});v.forEach(a=>go(o,a));if(!done)remove(o)}
+ if(['height','median','bis'].includes(type))v.forEach((a,i)=>{const b=v[(i+1)%3],c=v[(i+2)%3];let f;
+  if(type==='median')f=midOf(b,c);
+  else{const t=type==='height'?'foot':'bis';f=Object.keys(S.p).find(id=>{const q=S.p[id];return q.t===t&&q.v===a&&q.a===b&&q.b===c})||newPoint({t,v:a,a:b,b:c});
+   /* o'tmas burchakda balandlik asosi tomon davomida yotadi */
+   if(t==='foot'){const k=projT(pos(a),pos(b),pos(c));if(k<0)go(f,b);if(k>1)go(f,c)}}
+  go(a,f)});
+ if(!done){hist.pop();return toast('Bular allaqachon chizilgan')}
+ commit()}
+
+/* ---------- interfeys ---------- */
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+const HINTS={point:'Ekranga bosib nuqta qo\'ying (tomonga ham mumkin)',seg:'Kesma uchun ikkita joyni bosing',move:'Nuqta yoki shaklni suring · 2 barmoq: kattalashtirish',del:'O\'chirish uchun nuqta, kesma yoki shaklga bosing'};
+function kind(P){const n=P.length,L=P.map((a,i)=>dist(a,P[(i+1)%n])),A=P.map((_,i)=>angle(P,i));
+ const eq=(a,b)=>Math.abs(a-b)<Math.max(a,b)*.015,right=A.some(a=>Math.abs(a-90)<1);
+ const par=(i,j)=>{const a=sub(P[(i+1)%n],P[i]),b=sub(P[(j+1)%n],P[j]);return Math.abs(cross(a,b))/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y))<.02};
+ const allL=L.every(l=>eq(l,L[0])),allA=A.every(a=>Math.abs(a-A[0])<1);
+ if(n===3)return allL?'Teng tomonli uchburchak':(L.some((l,i)=>eq(l,L[(i+1)%3]))?'Teng yonli ':'')+(right?'to\'g\'ri burchakli ':A.some(a=>a>91)?'o\'tmas burchakli ':'')+'uchburchak';
+ if(n===4){const a=par(0,2),b=par(1,3);if(a&&b)return allL?(allA?'Kvadrat':'Romb'):(allA?'To\'g\'ri to\'rtburchak':'Parallelogramm');return a||b?'Trapetsiya':'To\'rtburchak'}
+ return(allL&&allA?'Muntazam ':'')+n+' burchak'}
+function info(){const s=current(),e=$('#info');
+ if(!s){e.innerHTML='<em>Shakl yarating, bu yerda uning o\'lchamlari chiqadi.</em>';return}
+ const P=s.pts.map(pos),n=P.length,N=s.pts.map(i=>S.p[i].name),f=x=>(x/U).toFixed(2);
+ const L=P.map((a,i)=>dist(a,P[(i+1)%n]));
+ e.innerHTML=`<b style="color:${s.col}">${kind(P)} ${N.join('')}</b><br><em>Yuza:</em> ${(Math.abs(area(P))/U/U).toFixed(2)} kv. birlik<br><em>Perimetr:</em> ${f(L.reduce((a,b)=>a+b,0))}<br><em>Tomonlar:</em> ${L.map((l,i)=>N[i]+N[(i+1)%n]+' = '+f(l)).join(', ')}<br><em>Burchaklar:</em> ${P.map((_,i)=>'∠'+N[i]+' = '+angle(P,i).toFixed(1)+'°').join(', ')}`}
+function ui(){const n=pending().length,m=$('#make');
+ m.classList.toggle('on',n>1);m.textContent=n===2?'✨ Kesma yaratish':'✨ Shakl yaratish ('+n+' nuqta)';
+ $('#hint').textContent=first&&S.p[first]?S.p[first].name+' tanlandi, ikkinchi nuqtani bosing':HINTS[mode];info()}
+
+/* ---------- boshqaruv ---------- */
+const touches=new Map();let drag=null,pinch=null;
+const xy=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s=xy(e);touches.set(e.pointerId,s);
+ if(touches.size===2){const[a,b]=[...touches.values()];pinch={d:dist(a,b),m:lerp(a,b,.5)};drag=null;return}
+ const w=toW(s.x,s.y);drag={s,w,moved:false};
+ if(mode==='move'){const id=hitPoint(w);
+  if(id)drag.id=id;
+  else{const i=S.shapes.findLastIndex(sh=>inside(w,sh.pts.map(pos)));if(i>=0){sel=i;drag.shape=S.shapes[i];info()}}
+  drag.before=JSON.stringify(S)}});
+cv.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;const s=xy(e);touches.set(e.pointerId,s);
+ if(pinch&&touches.size>1){const[a,b]=[...touches.values()],d=dist(a,b),m=lerp(a,b,.5);zoom(m,d/(pinch.d||1));view.x+=m.x-pinch.m.x;view.y+=m.y-pinch.m.y;pinch={d,m};return}
+ if(!drag)return;if(!drag.moved&&dist(s,drag.s)<8)return;drag.moved=true;
+ if(mode!=='move')return;const w=toW(s.x,s.y),d=sub(w,drag.w);drag.w=w;
+ if(drag.id){const q=S.p[drag.id];
+  if(q.t==='free'){const t=opt.snap?{x:Math.round(w.x/U)*U,y:Math.round(w.y/U)*U}:w;q.x=t.x;q.y=t.y}
+  else if(q.t==='on')q.k=Math.max(0,Math.min(1,projT(w,pos(q.a),pos(q.b))))}
+ else if(drag.shape){drag.shape.pts.forEach(id=>{const q=S.p[id];if(q.t==='free'){q.x+=d.x;q.y+=d.y}})}
+ else{view.x+=s.x-drag.s.x;view.y+=s.y-drag.s.y;drag.s=s;drag.w=toW(s.x,s.y);return}
+ info()});
+function up(e){touches.delete(e.pointerId);if(pinch){if(!touches.size)pinch=null;drag=null;return}
+ if(!drag)return;const d=drag;drag=null;
+ if(mode==='move'){if(d.moved&&(d.id||d.shape)){hist.push(d.before);fut=[];commit()}return}
+ if(d.moved||e.type==='pointercancel')return;const w=d.w;
+ if(mode==='point'){if(hitPoint(w))return toast('Bu yerda nuqta bor');const id=pick(w);burst(pos(id));commit()}
+ else if(mode==='seg'){const id=pick(w);burst(pos(id));
+  if(!first||!S.p[first])first=id;
+  else if(first===id)first=null;
+  else{snapshot();if(!addSeg(first,id)){hist.pop();toast('Bu kesma allaqachon bor')}first=null}
+  commit()}
+ else{const id=hitPoint(w);snapshot();
+  if(id){burst(pos(id));remove(id)}
+  else{const h=hitEdge(w),i=h?S.segs.findIndex(s=>key(s.a,s.b)===key(h.a,h.b)):-1;
+   if(i>=0)S.segs.splice(i,1);
+   else{const j=S.shapes.findLastIndex(s=>inside(w,s.pts.map(pos)));
+    const c=S.circ.findIndex(c=>{const o=circleOf(c);return o&&Math.abs(dist(w,o)-o.r)<14/view.k});
+    if(c>=0)S.circ.splice(c,1);else if(j>=0)[...S.shapes[j].pts].forEach(p=>S.p[p]&&remove(p));else{hist.pop();return}}}
+  sel=null;commit()}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function zoom(m,f){const k=Math.max(.3,Math.min(4,view.k*f));f=k/view.k;view.x=m.x-(m.x-view.x)*f;view.y=m.y-(m.y-view.y)*f;view.k=k}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(xy(e),e.deltaY<0?1.1:1/1.1)},{passive:false});
+function fit(){const P=Object.keys(S.p).map(pos);if(!P.length){view={k:1,x:0,y:0};return}
+ const X=P.map(p=>p.x),Y=P.map(p=>p.y),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+ view.k=Math.max(.3,Math.min(1.6,(W-70)/(x1-x0||1),(H-100)/(y1-y0||1)));view.x=W/2-(x0+x1)/2*view.k;view.y=H/2-(y0+y1)/2*view.k}
+
+/* ---------- chizish ---------- */
+function burst(p){const t=performance.now();for(let i=0;i<10;i++){const a=i/10*Math.PI*2;fx.push({x:p.x,y:p.y,a,t,c:COLORS[i%5]})}}
+const prog=(id,now,dur=500)=>{const t=Math.max(0,Math.min(1,(now-(born[id]||0))/dur));return 1-Math.pow(1-t,3)};
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+let C={};const colors=()=>['--txt','--bg','--grid','--seg','--a','--b'].forEach(v=>C[v]=css(v));
+function label(text,x,y,col){ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineWidth=4;ctx.strokeStyle=C['--bg'];ctx.strokeText(text,x,y);ctx.fillStyle=col;ctx.fillText(text,x,y)}
+function draw(now){const dpr=devicePixelRatio||1,k=view.k;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const sc=p=>({x:p.x*k+view.x,y:p.y*k+view.y});
+ const line=(a,b,col,w)=>{ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke()};
+ if(opt.grid){const g=U*k;ctx.beginPath();for(let x=((view.x%g)+g)%g;x<W;x+=g){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=((view.y%g)+g)%g;y<H;y+=g){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.strokeStyle=C['--grid'];ctx.lineWidth=1;ctx.stroke()}
+ for(const s of S.shapes){const P=s.pts.map(i=>sc(pos(i))),n=P.length,t=prog('f'+s.pts.join(),now,900);
+  ctx.beginPath();P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p.x,p.y));ctx.closePath();ctx.fillStyle=s.col;ctx.globalAlpha=(s===current()?.2:.1)*t;ctx.fill();ctx.globalAlpha=1;
+  P.forEach((a,i)=>{const e=prog(key(s.pts[i],s.pts[(i+1)%n]),now);if(e>0){ctx.shadowColor=s.col;ctx.shadowBlur=10;line(a,lerp(a,P[(i+1)%n],e),s.col,3);ctx.shadowBlur=0}})}
+ for(const c of S.circ){const o=circleOf(c);if(!o)continue;const p=sc(o),t=prog(c.type+c.pts.join(),now,1100);
+  ctx.beginPath();ctx.arc(p.x,p.y,o.r*k,-Math.PI/2,-Math.PI/2+t*Math.PI*2);ctx.strokeStyle=c.type==='in'?'#34d399':'#f472b6';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fillStyle=ctx.strokeStyle;ctx.fill()}
+ for(const s of S.segs){const a=sc(pos(s.a)),b=sc(pos(s.b)),e=prog(key(s.a,s.b),now);if(e<=0)continue;
+  line(a,lerp(a,b,e),C['--seg'],2.2);
+  if(e<1){const h=lerp(a,b,e);ctx.beginPath();ctx.arc(h.x,h.y,4,0,7);ctx.fillStyle=C['--seg'];ctx.fill()}
+  else if(opt.len&&S.segs.length<7&&dist(a,b)>55){const m=lerp(a,b,.4);label((dist(a,b)/k/U).toFixed(1),m.x,m.y,C['--seg'])}}
+ for(const s of S.shapes){const P=s.pts.map(i=>sc(pos(i))),W2=s.pts.map(pos),n=P.length,ccw=area(W2)>0;
+  P.forEach((v,i)=>{const b=P[(i+1)%n],a=P[(i+n-1)%n];
+   if(opt.len&&dist(v,b)>45){const m=lerp(v,b,.5),d=sub(b,v),L=Math.hypot(d.x,d.y),o=ccw?1:-1;label((L/k/U).toFixed(1),m.x+d.y/L*14*o,m.y-d.x/L*14*o,C['--txt'])}
+   if(opt.ang&&dist(v,b)>45&&dist(v,a)>45){const g=angle(W2,i),a1=Math.atan2(a.y-v.y,a.x-v.x),a2=Math.atan2(b.y-v.y,b.x-v.x);
+    const from=ccw?a2:a1,to=ccw?a1:a2;ctx.strokeStyle=C['--b'];ctx.lineWidth=1.5;ctx.beginPath();
+    const mid=from+g*Math.PI/360;
+    if(Math.abs(g-90)<.5){const r=11,u={x:Math.cos(from)*r,y:Math.sin(from)*r},w={x:Math.cos(to)*r,y:Math.sin(to)*r};ctx.moveTo(v.x+u.x,v.y+u.y);ctx.lineTo(v.x+u.x+w.x,v.y+u.y+w.y);ctx.lineTo(v.x+w.x,v.y+w.y)}
+    else ctx.arc(v.x,v.y,15,from,to);
+    ctx.stroke();label(Math.round(g)+'°',v.x+Math.cos(mid)*30,v.y+Math.sin(mid)*30,C['--b'])}})}
+ const pend=new Set(pending()),cur=current();
+ for(const id in S.p){const p=sc(pos(id)),t=prog(id,now,450);if(now<(born[id]||0))continue;
+  const pop=t<1?t*(1+Math.sin(t*Math.PI)*.8):1,col=S.p[id].t==='free'?C['--a']:C['--seg'];
+  if(pend.has(id)||id===first){ctx.beginPath();ctx.arc(p.x,p.y,10+Math.sin(now/220)*3,0,7);ctx.strokeStyle=C['--b'];ctx.lineWidth=1.5;ctx.stroke()}
+  ctx.beginPath();ctx.arc(p.x,p.y,6*pop,0,7);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  let o={x:11,y:-12};
+  if(cur){const P=cur.pts.map(pos),c=sc(mul(P.reduce(add,{x:0,y:0}),1/P.length));if(cur.pts.includes(id)){const d=sub(p,c),L=Math.hypot(d.x,d.y)||1;o=mul(d,17/L)}}
+  ctx.font='700 14px system-ui';label(S.p[id].name,p.x+o.x,p.y+o.y,C['--txt'])}
+ if(pend.size>1){const P=[...pend].map(i=>sc(pos(i)));ctx.setLineDash([6,6]);ctx.lineDashOffset=-now/40;P.slice(1).forEach((p,i)=>line(P[i],p,C['--b'],1.5));ctx.setLineDash([])}
+ fx=fx.filter(f=>now-f.t<600);for(const f of fx){const t=(now-f.t)/600,p=sc(f),r=8+t*28;ctx.globalAlpha=1-t;ctx.beginPath();ctx.arc(p.x+Math.cos(f.a)*r,p.y+Math.sin(f.a)*r,3*(1-t),0,7);ctx.fillStyle=f.c;ctx.fill();ctx.globalAlpha=1}
+}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+function resize(){const r=$('#stage').getBoundingClientRect(),d=devicePixelRatio||1;
+ const ox=W,oy=H;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;if(ox){view.x+=(W-ox)/2;view.y+=(H-oy)/2}}
+
+/* ---------- tugmalar ---------- */
+$$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;first=null;$$('[data-mode]').forEach(x=>x.classList.toggle('sel',x===b));ui()});
+$$('[data-tab]').forEach(b=>b.onclick=()=>{$$('[data-tab]').forEach(x=>x.classList.toggle('sel',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));info()});
+$$('[data-build]').forEach(b=>b.onclick=()=>build(b.dataset.build));
+$$('[data-shape]').forEach(b=>b.onclick=()=>{preset(b.dataset.shape);toast(b.textContent.slice(2)+' tayyor (↶ bilan qaytarish mumkin)')});
+$$('[data-opt]').forEach(b=>b.onclick=()=>{const o=b.dataset.opt;opt[o]=!opt[o];b.classList.toggle('sel',opt[o])});
+$('#make').onclick=makeShape;
+$('#undo').onclick=()=>undo(hist,fut);
+$('#redo').onclick=()=>undo(fut,hist);
+$('#fit').onclick=fit;
+$('#theme').onclick=()=>{const l=document.body.classList.toggle('light');$('#theme').textContent=l?'☾':'☀';colors()};
+$('#clear').onclick=()=>{if(!Object.keys(S.p).length)return;snapshot();S=empty();first=sel=null;view={k:1,x:0,y:0};commit();toast('Tozalandi (↶ bilan qaytadi)')};
+$('#play').onclick=()=>{if(!Object.keys(S.p).length)return toast('Avval biror narsa chizing');let t=performance.now()+100;born={};
+ Object.keys(S.p).forEach(id=>{born[id]=t;t+=130});
+ S.shapes.forEach(s=>{s.pts.forEach((a,i)=>{born[key(a,s.pts[(i+1)%s.pts.length])]=t;t+=250});born['f'+s.pts.join()]=t});
+ S.segs.forEach(s=>{born[key(s.a,s.b)]=t;t+=250});S.circ.forEach(c=>{born[c.type+c.pts.join()]=t;t+=600})};
+$('#png').onclick=()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const g=o.getContext('2d');
+ g.fillStyle=C['--bg'];g.fillRect(0,0,o.width,o.height);g.drawImage(cv,0,0);
+ const a=document.createElement('a');a.download='shakl.png';a.href=o.toDataURL();document.body.appendChild(a);a.click();a.remove();toast('Rasm saqlanmoqda')};
+
+try{const d=JSON.parse(localStorage.getItem('geo-studio'));if(d&&d.p)S=d}catch(e){}
+colors();resize();fit();ui();
+new ResizeObserver(resize).observe($('#stage'));
+requestAnimationFrame(loop);
+</script>
+<script>
+"use strict";
+(()=>{
+const c=$('#c3'),g=c.getContext('2d');
+const v3=(x,y,z)=>[x,y,z],A=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],Sb=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],M=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(...a),avg=P=>M(P.reduce(A,[0,0,0]),1/P.length),norm=a=>M(a,1/(len(a)||1));
+const newell=P=>P.reduce((s,p,i)=>A(s,X(p,P[(i+1)%P.length])),[0,0,0]);
+const LET=`ABCDEFGHIJKLMNOPQRSTUVWXYZ`,vn=i=>i<26?LET[i]:`#${i+1}`,fmt=x=>x.toFixed(2);
+const key=p=>p.map(x=>Math.round(x*1000)).join(`,`);
+let W=0,H=0,rx=.45,ry=.6,zm=1,spin=true,type='cube',solid,segs=[],sel=null,base2d=null,born=0,hits=[],showFP=true;
+let secMode=false,pts=[],dragI=null,snap=true,hide=0,showPl=false,SEC=null,STEPS=[],stepI=-1,stepT=0,autoT=null,full=[],ptHit=[],curR=[],cc={};
+const CAM=22;
+
+/* ---------- jismlar ---------- */
+const ring=(n,r,y,off=0)=>[...Array(n)].map((_,i)=>{const a=off+i*2*Math.PI/n;return v3(r*Math.cos(a),y,r*Math.sin(a))});
+function extrude(base,h,pyr,k=1){const n=base.length;
+ if(newell(base)[1]>0)base=[...base].reverse();
+ const lo=base.map(p=>v3(p[0],-h/2,p[2])),V=[...lo],F=[[...Array(n).keys()]];
+ if(pyr){V.push(v3(0,h/2,0));for(let i=0;i<n;i++)F.push([(i+1)%n,i,n])}
+ else{base.forEach(p=>V.push(v3(p[0]*k,h/2,p[2]*k)));F.push([...Array(n).keys()].map(i=>2*n-1-i));
+  for(let i=0;i<n;i++){const j=(i+1)%n;F.push([j,i,i+n,j+n])}}
+ return{V,F,h,axis:[v3(0,-h/2,0),v3(0,h/2,0)]}}
+function convex(V,F){const o=avg(V);F=F.map(f=>{const P=f.map(i=>V[i]);return D(newell(P),Sb(avg(P),o))<0?[...f].reverse():f});return{V,F}}
+/* ixtiyoriy qavariq jism: nuqtalardan yoqlarni o'zi topadi */
+function hull(V){const n=V.length,seen=new Set(),F=[],EPS=1e-5;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){
+  const nn=X(Sb(V[j],V[i]),Sb(V[k],V[i])),l=len(nn);if(l<1e-6)continue;const u=M(nn,1/l);
+  let pos=0,neg=0;const on=[];
+  for(let m=0;m<n;m++){const dd=D(u,Sb(V[m],V[i]));if(dd>EPS)pos++;else if(dd<-EPS)neg++;else on.push(m)}
+  if(pos&&neg)continue;
+  const kk=on.join();if(seen.has(kk))continue;seen.add(kk);
+  const out=pos?M(u,-1):u,c0=avg(on.map(m=>V[m])),a=Sb(V[on[0]],c0),b=X(out,a);
+  on.sort((p,q)=>{const dp=Sb(V[p],c0),dq=Sb(V[q],c0);return Math.atan2(D(dp,b),D(dp,a))-Math.atan2(D(dq,b),D(dq,a))});
+  F.push(on)}
+ return{V,F}}
+const sg2=[-1,1];
+const TYPES={
+ cube:[`Kub`,()=>extrude(ring(4,2*Math.SQRT2,0,Math.PI/4),4)],
+ box:[`Parallelepiped`,h=>extrude([[-3,0,-1.8],[3,0,-1.8],[3,0,1.8],[-3,0,1.8]],h),1],
+ tetra:[`Tetraedr`,()=>{const s=1.8;return convex([[s,s,s],[s,-s,-s],[-s,s,-s],[-s,-s,s]],[[0,1,2],[0,1,3],[0,2,3],[1,2,3]])}],
+ pyr:[`Piramida (4)`,h=>extrude(ring(4,3,0,Math.PI/4),h,true),1],
+ pyr3:[`Piramida (3)`,h=>extrude(ring(3,3,0,Math.PI/2),h,true),1],
+ pyr5:[`Piramida (5)`,h=>extrude(ring(5,2.9,0,Math.PI/2),h,true),1],
+ pyr6:[`Piramida (6)`,h=>extrude(ring(6,2.9,0),h,true),1],
+ prism3:[`Prizma (3)`,h=>extrude(ring(3,2.7,0,Math.PI/2),h),1],
+ prism5:[`Prizma (5)`,h=>extrude(ring(5,2.6,0,Math.PI/2),h),1],
+ prism6:[`Prizma (6)`,h=>extrude(ring(6,2.5,0),h),1],
+ prism8:[`Prizma (8)`,h=>extrude(ring(8,2.5,0,Math.PI/8),h),1],
+ fr4:[`Kesik piramida`,h=>extrude(ring(4,3.3,0,Math.PI/4),h,false,.5),1],
+ fr3:[`Kesik piramida (3)`,h=>extrude(ring(3,3.2,0,Math.PI/2),h,false,.5),1],
+ octa:[`Oktaedr`,()=>convex([[3,0,0],[-3,0,0],[0,3,0],[0,-3,0],[0,0,3],[0,0,-3]],[[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])],
+ dodeca:[`Dodekaedr`,()=>{const f=(1+Math.sqrt(5))/2,V=[];
+  sg2.forEach(a=>sg2.forEach(b=>sg2.forEach(c=>V.push([a,b,c]))));
+  sg2.forEach(a=>sg2.forEach(b=>V.push([0,a/f,b*f],[a/f,b*f,0],[b*f,0,a/f])));
+  return hull(V.map(p=>M(p,1.9)))}],
+ ico:[`Ikosaedr`,()=>{const t=(1+Math.sqrt(5))/2,V=[];sg2.forEach(a=>[-t,t].forEach(b=>V.push([0,a,b],[a,b,0],[b,0,a])));
+  const near=(i,j)=>Math.abs(len(Sb(V[i],V[j]))-2)<.01,F=[];for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(near(i,j)&&near(j,k)&&near(i,k))F.push([i,j,k]);
+  return convex(V.map(p=>M(p,1.6)),F)}],
+ cubocta:[`Kubooktaedr`,()=>{const V=[];sg2.forEach(a=>sg2.forEach(b=>V.push([a,b,0],[a,0,b],[0,a,b])));return hull(V.map(p=>M(p,2.4)))}],
+ tcube:[`Kesik kub`,()=>{const x=Math.SQRT2-1,V=[];sg2.forEach(a=>sg2.forEach(b=>sg2.forEach(c=>V.push([a*x,b,c],[a,b*x,c],[a,b,c*x]))));return hull(V.map(p=>M(p,2.7)))}],
+ toct:[`Kesik oktaedr`,()=>{const P6=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],V=[];sg2.forEach(a=>sg2.forEach(b=>{const bs=[0,a,2*b];P6.forEach(p=>V.push(p.map(i=>bs[i])))}));return hull(V.map(p=>M(p,1.25)))}],
+ rdod:[`Romb dodekaedr`,()=>{const V=[];sg2.forEach(a=>sg2.forEach(b=>sg2.forEach(c=>V.push([a,b,c]))));sg2.forEach(a=>V.push([2*a,0,0],[0,2*a,0],[0,0,2*a]));return hull(V.map(p=>M(p,1.5)))}],
+ bipyr:[`Bipiramida`,()=>hull([...ring(5,2.6,0,Math.PI/2),[0,3.4,0],[0,-3.4,0]])],
+ anti:[`Antiprizma`,()=>hull([...ring(4,2.5,-1.5),...ring(4,2.5,1.5,Math.PI/4)])],
+ cyl:[`Silindr`,h=>({...extrude(ring(40,2.4,0),h),smooth:true,r:2.4}),1],
+ cone:[`Konus`,h=>({...extrude(ring(40,2.6,0),h,true),smooth:true,r:2.6}),1],
+ cfr:[`Kesik konus`,h=>({...extrude(ring(40,2.8,0),h,false,.5),smooth:true,r:2.8}),1],
+ sphere:[`Shar`,()=>{const n=32,m=16,R=3,V=[],F=[];for(let j=0;j<=m;j++){const t=-Math.PI/2+j*Math.PI/m;V.push(...ring(n,R*Math.cos(t),R*Math.sin(t)))}
+  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;let f=[a,a+n,b+n,b];if(j===0)f=[a,a+n,b+n];if(j===m-1)f=[a,a+n,b];F.push(f)}
+  return{V,F,smooth:true,r:R,axis:[[0,-R,0],[0,R,0]]}}]
+};
+function make(t,keep){const h=+$('#hgt').value;type=t;
+ if(t===`my`){const s=extrude(base2d.pts,h,base2d.pyr);solid={...s,name:base2d.pyr?`Sizning piramidangiz`:`Sizning prizmangiz`}}
+ else solid={...TYPES[t][1](h),name:TYPES[t][0]};
+ segs=[];sel=null;born=performance.now();
+ if(!keep){pts=[];hide=0;stepClose()}
+ const E=new Map();solid.F.forEach((f,fi)=>f.forEach((a,i)=>{const b=f[(i+1)%f.length],k=Math.min(a,b)+`_`+Math.max(a,b);
+  if(!E.has(k))E.set(k,{a,b,f:[]});E.get(k).f.push(fi)}));solid.E=[...E.values()];
+ solid.rim=new Set();
+ if(solid.smooth){const n=t===`sphere`?32:40;solid.E.forEach((e,i)=>{const ra=Math.floor(e.a/n),rb=Math.floor(e.b/n);
+  const r=t===`sphere`?((ra===8&&rb===8)||(e.a%8===0&&e.b%8===0&&ra!==rb)):t===`cone`?(e.a<n&&e.b<n):ra===rb;if(r)solid.rim.add(i)})}
+ $(`#hgt`).disabled=!(t===`my`||TYPES[t][2]);
+ $$(`#solids button`).forEach(b=>b.classList.toggle(`sel`,b.dataset.s===t));
+ recompute()}
+
+/* ---------- kesim hisobi ---------- */
+const posOf=p=>{const e=solid.E[p.e],a=solid.V[e.a];return A(a,M(Sb(solid.V[e.b],a),p.t))};
+function clip(Q,n,d0,keepNeg){const R=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],da=D(n,a)-d0,db=D(n,b)-d0;
+ const ia=keepNeg?da<=1e-9:da>=-1e-9,ib=keepNeg?db<=1e-9:db>=-1e-9;
+ if(ia)R.push(a);if(ia!==ib)R.push(A(a,M(Sb(b,a),da/(da-db))))}return R}
+function section(){const S=solid;
+ if(pts.length<3)return null;
+ const P=pts.map(posOf);let n=null;
+ for(let k=2;k<P.length&&!n;k++){const nn=X(Sb(P[1],P[0]),Sb(P[k],P[0])),l=len(nn);if(l>1e-4)n=M(nn,1/l)}
+ if(!n)return{bad:`Nuqtalar bir to'g'ri chiziqda yotibdi — boshqa qirradan nuqta oling.`};
+ if(n[1]<-1e-6||(Math.abs(n[1])<1e-6&&(n[0]<-1e-6||(Math.abs(n[0])<1e-6&&n[2]<0))))n=M(n,-1);
+ const d0=D(n,P[0]),off=P.map(p=>Math.abs(D(n,p)-d0)>2e-3),sg=[],seen=new Set();let whole=-1;
+ const addSeg=(fi,a,b)=>{const ka=key(a),kb=key(b);if(ka===kb)return;const kk=ka<kb?ka+`|`+kb:kb+`|`+ka;if(seen.has(kk))return;seen.add(kk);sg.push({fi,a,b})};
+ S.F.forEach((f,fi)=>{const Q=f.map(i=>S.V[i]),ds=Q.map(q=>D(n,q)-d0);
+  if(ds.every(x=>Math.abs(x)<1e-4)){whole=fi;return}
+  const pp=[];
+  Q.forEach((q,i)=>{const j=(i+1)%Q.length,a=ds[i],b=ds[j];
+   if(Math.abs(a)<1e-4)pp.push(q);else if(a*b<0&&Math.abs(b)>=1e-4)pp.push(A(q,M(Sb(Q[j],q),a/(a-b))))});
+  const u=[];pp.forEach(p=>{if(!u.some(q=>len(Sb(q,p))<1e-3))u.push(p)});
+  if(u.length<2)return;
+  let a=u[0],b=u[1];
+  if(u.length>2){let m=-1;for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++){const dd=len(Sb(u[i],u[j]));if(dd>m){m=dd;a=u[i];b=u[j]}}}
+  addSeg(fi,a,b)});
+ if(whole>=0){const Q=S.F[whole].map(i=>S.V[i]);Q.forEach((q,i)=>addSeg(whole,q,Q[(i+1)%Q.length]))}
+ const U=[];sg.forEach(s=>[s.a,s.b].forEach(p=>{if(!U.some(q=>len(Sb(q,p))<1e-3))U.push(p)}));
+ if(U.length<3)return{bad:`Tekislik jismni faqat chiziq yoki nuqta bo'ylab kesadi.`};
+ const up=Math.abs(n[1])<.9?[0,1,0]:[1,0,0],u=norm(X(n,up)),v=X(n,u),o=avg(U);
+ const ang=p=>Math.atan2(D(Sb(p,o),v),D(Sb(p,o),u));U.sort((p,q)=>ang(p)-ang(q));
+ return{n,d0,P,off,segs:sg,poly:U,area:len(newell(U))/2,u,v,o,whole}}
+function volumes(sec){const S=solid,pv=Q=>{let t=0;for(let i=1;i<Q.length-1;i++)t+=D(Q[0],X(Q[i],Q[i+1]));return t/6};
+ let tot=0,neg=0;S.F.forEach(f=>{const Q=f.map(i=>S.V[i]);tot+=pv(Q);const C=clip(Q,sec.n,sec.d0,true);if(C.length>2)neg+=pv(C)});
+ neg+=pv(sec.poly);tot=Math.abs(tot);neg=Math.abs(neg);return{a:neg,b:Math.max(0,tot-neg),tot}}
+function kind3(P){const n=P.length,E=P.map((p,i)=>Sb(P[(i+1)%n],p)),L=E.map(len),eq=(a,b)=>Math.abs(a-b)<Math.max(a,b)*.02;
+ const A_=P.map((_,i)=>{const a=M(E[(i+n-1)%n],-1),b=E[i];return Math.acos(Math.max(-1,Math.min(1,D(a,b)/(len(a)*len(b)))))*180/Math.PI});
+ const par=(i,j)=>len(X(E[i],E[j]))/(L[i]*L[j])<.02;
+ if(n===3){const right=A_.some(a=>Math.abs(a-90)<1);if(L.every(l=>eq(l,L[0])))return`teng tomonli uchburchak`;
+  return(L.some((l,i)=>eq(l,L[(i+1)%3]))?`teng yonli `:``)+(right?`to'g'ri burchakli `:A_.some(a=>a>91)?`o'tmas burchakli `:``)+`uchburchak`}
+ if(n===4){const a=par(0,2),b=par(1,3),allL=L.every(l=>eq(l,L[0])),rt=A_.every(x=>Math.abs(x-90)<1);
+  if(a&&b)return allL?(rt?`kvadrat`:`romb`):(rt?`to'g'ri to'rtburchak`:`parallelogramm`);return a||b?`trapetsiya`:`to'rtburchak`}
+ const reg=L.every(l=>eq(l,L[0]))&&A_.every(x=>Math.abs(x-A_[0])<1.5);return(reg?`muntazam `:``)+n+` burchak`}
+function smoothInfo(sec){const s=solid,n=sec.n,h=+$(`#hgt`).value,cx=Math.abs(n[1]),th=Math.asin(Math.min(1,cx))*180/Math.PI,r=s.r;
+ if(type===`sphere`){const dd=Math.abs(sec.d0),rr=Math.sqrt(Math.max(0,r*r-dd*dd));
+  return{name:`doira (aylana)`,area:Math.PI*rr*rr,html:`Shar sirtini istalgan tekislik <b>aylana</b> bo'ylab kesadi. Sharning markazidan tekislikkacha masofa <b>d = ${fmt(dd)}</b>, shuning uchun aylana radiusi <b>r = √(R² − d²) = √(${r}² − ${fmt(dd)}²) = ${fmt(rr)}</b>. Aylana markazi — sharning markazidan tekislikka tushirilgan perpendikulyarning asosi.`}}
+ if(type===`cyl`){
+  if(cx>.999)return{name:`doira`,area:Math.PI*r*r,html:`Tekislik silindr o'qiga <b>perpendikulyar</b>, shuning uchun kesim asosga teng <b>doira</b> (r = ${r}).`};
+  if(cx<.001)return{name:`to'g'ri to'rtburchak`,html:`Tekislik silindr o'qiga <b>parallel</b>, shuning uchun u silindrni ikkita yasovchi bo'ylab kesadi — kesim <b>to'g'ri to'rtburchak</b>.`};
+  return{name:`ellips`,html:`Tekislik o'qqa qiya (o'q bilan <b>${th.toFixed(1)}°</b> burchak hosil qiladi). Bunda silindr kesimi <b>ellips</b>: kichik yarim o'qi <b>r = ${r}</b>, katta yarim o'qi <b>r / cos φ = ${fmt(r/cx)}</b> (φ — tekislikning asosga og'ishi). Tekislik asoslarni ham kessa, ellipsning faqat bir qismi va to'g'ri kesma chegarasi hosil bo'ladi.`}}
+ const r0=type===`cone`?r:r-1.4,al=Math.atan(r0/h)*180/Math.PI,nm=type===`cone`?`Konus`:`Kesik konus`;
+ if(cx>.999)return{name:`doira`,html:`Tekislik o'qqa perpendikulyar — kesim <b>doira</b>. ${nm}da bu doiraning radiusi balandlikka qarab o'zgaradi.`};
+ const cl=th>al+.5?[`ellips`,`Tekislik o'q bilan <b>${th.toFixed(1)}°</b> burchak hosil qiladi, bu yasovchining o'qqa og'ishidan (<b>${al.toFixed(1)}°</b>) katta, shuning uchun kesim yopiq egri chiziq — <b>ellips</b>.`]
+  :th<al-.5?[`giperbola`,`Tekislik o'q bilan <b>${th.toFixed(1)}°</b> burchak hosil qiladi, bu yasovchining og'ishidan (<b>${al.toFixed(1)}°</b>) kichik, shuning uchun kesim <b>giperbola</b> tarmog'i.`]
+  :[`parabola`,`Tekislik yasovchiga deyarli parallel (<b>${th.toFixed(1)}° ≈ ${al.toFixed(1)}°</b>), shuning uchun kesim <b>parabola</b>.`];
+ return{name:cl[0],html:cl[1]+` Kesim asos bilan chegaralangan qismi ko'rsatilgan.`}}
+
+/* ---------- qadamlar ---------- */
+const sgn=x=>(x<0?`− `:`+ `)+fmt(Math.abs(x));
+function buildSteps(sec){const S=solid,st=[];
+ if(!sec||sec.bad)return st;
+ const edgeName=ei=>(!S.smooth&&S.E[ei].a<26&&S.E[ei].b<26)?vn(S.E[ei].a)+vn(S.E[ei].b):`№${ei+1}`;
+ const faceName=fi=>(!S.smooth&&S.V.length<=26)?S.F[fi].map(vn).join(``):`№${fi+1}`;
+ st.push({title:`1. Berilgan nuqtalar`,edges:pts.map(p=>p.e),html:`Siz jism qirralarida nuqtalar tanladingiz:<br>`+pts.map((p,i)=>{const e=S.E[p.e];return `<b>M${i+1}</b> — ${S.smooth?`sirt to'ri qirrasida`:`<b>${edgeName(p.e)}</b> qirrada (${vn(e.a)} uchidan ${(p.t*100).toFixed(0)}%)`}`}).join(`<br>`)+`<br><br><em>Uchta nuqta tekislikni aniqlaydi, lekin kesim shakli uchun tekislikning har bir yoq bilan kesishgan chizig'i (izi) kerak. Keyingi qadamlarda shularni topamiz.</em>`});
+ const nOff=sec.off.map((o,i)=>o?`M${i+1}`:``).filter(Boolean);
+ st.push({title:`2. Kesim tekisligi`,html:`Bir to'g'ri chiziqda yotmaydigan <b>uchta nuqta</b> orqali <b>faqat bitta tekislik</b> o'tadi — bu kesim tekisligi.<br>Tenglamasi: <b>${fmt(sec.n[0])}·x ${sgn(sec.n[1])}·y ${sgn(sec.n[2])}·z = ${fmt(sec.d0)}</b> (nuqtalarni qo'ysak, chap tomon hammasida ${fmt(sec.d0)} bo'ladi).<br>`+(S.smooth?``:`Kesim <b>${sec.poly.length} burchakli</b> bo'ladi: <b>${sec.poly.filter(p=>pts.some(q=>len(Sb(posOf(q),p))<1e-3)).length}</b> ta uchi berilgan, qolgan <b>${sec.poly.length-sec.poly.filter(p=>pts.some(q=>len(Sb(posOf(q),p))<1e-3)).length}</b> tasini yoqma-yoq izlar orqali topamiz. Ba'zan buning uchun jismdan tashqarida <b>yordamchi nuqtalar</b> (Y1, Y2…) kerak bo'ladi.<br>`)+(pts.length>3?(nOff.length?`<span style="color:#f87171">${nOff.join(`, `)} bu tekislikda yotmaydi, shuning uchun hisobga olinmadi.</span>`:`Qo'shimcha nuqtalar ham shu tekislikda yotadi ✓`):``)});
+ if(S.smooth){
+  st.push({title:`3. Kesim chizig'i`,final:true,html:sec.sm.html+`<br><br><b>Kesim yuzi ≈ ${fmt(sec.sm.area||sec.area)}</b> kv. birlik. Jism ikki bo'lakka ajraladi: <b>${fmt(sec.vol.a)}</b> va <b>${fmt(sec.vol.b)}</b> kub birlik.`});
+  return st}
+ const known=new Map(),done=[],auxMap=new Map();let nc=0,na=0;
+ pts.forEach((p,i)=>known.set(key(posOf(p)),`M${i+1}`));
+ const nameOf=p=>known.get(key(p)),
+  where=p=>{const vi=S.V.findIndex(v=>len(Sb(v,p))<1e-3);if(vi>=0)return{t:`${vn(vi)} uchida`};
+   const ei=S.E.findIndex(e=>{const a=S.V[e.a],ab=Sb(S.V[e.b],a),t=D(Sb(p,a),ab)/D(ab,ab);return t>0&&t<1&&len(Sb(p,A(a,M(ab,t))))<1e-3});
+   return ei>=0?{t:`${edgeName(ei)} qirrada`,e:ei}:{t:`—`}},
+  par=(f1,f2)=>{if(f1===f2)return false;const n1=newell(S.F[f1].map(i=>S.V[i])),n2=newell(S.F[f2].map(i=>S.V[i]));return len(X(n1,n2))/(len(n1)*len(n2))<1e-3},
+  faceN=fi=>norm(newell(S.F[fi].map(i=>S.V[i]))),
+  faceD=fi=>D(faceN(fi),S.V[S.F[fi][0]]),
+  adj=(f1,f2)=>S.E.findIndex(e=>e.f.includes(f1)&&e.f.includes(f2)),
+  rad=Math.max(...S.V.map(len)),
+  near=(p,a,b)=>len(Sb(p,a))<=len(Sb(p,b))?a:b,
+  traceT=(d,fi)=>{const n2=faceN(fi),dir=Sb(d.b,d.a),den=D(n2,dir);if(Math.abs(den)<1e-6*len(dir))return null;return A(d.a,M(dir,(faceD(fi)-D(n2,d.a))/den))};
+ let todo=[...sec.segs];
+ const findTrace=adjOnly=>{for(let i=0;i<todo.length;i++){const s=todo[i];if(!(nameOf(s.a)||nameOf(s.b))||(nameOf(s.a)&&nameOf(s.b)))continue;
+   let best=null;
+   done.forEach(d=>{if(d.fi===s.fi)return;const e=adj(d.fi,s.fi);if(adjOnly&&e<0)return;const T=traceT(d,s.fi);
+    if(!T||len(T)>rad*3.2||sec.poly.some(q=>len(Sb(q,T))<1e-3))return;
+    const sc=len(T)+(e<0?100:0);if(!best||sc<best.sc)best={d,T,e,sc}});
+   if(best)return{i,...best}}
+  return null};
+ while(todo.length){
+  let i=todo.findIndex(s=>nameOf(s.a)&&nameOf(s.b)),mode=`connect`,fx=null;
+  if(i<0){fx=findTrace(true);if(fx){i=fx.i;mode=`aux`}}
+  if(i<0){i=todo.findIndex(s=>(nameOf(s.a)||nameOf(s.b))&&done.some(d=>par(d.fi,s.fi)));mode=`parallel`}
+  if(i<0){fx=findTrace(false);if(fx){i=fx.i;mode=`aux`}}
+  if(i<0){i=todo.findIndex(s=>nameOf(s.a)||nameOf(s.b));mode=`trace`}
+  if(i<0){i=0;mode=`trace`}
+  const s=todo.splice(i,1)[0],fn=faceName(s.fi),np=[],edges=[];
+  const kn=nameOf(s.a)?s.a:nameOf(s.b)?s.b:null;
+  [s.a,s.b].forEach(p=>{if(!nameOf(p)){const nm=`N${++nc}`;known.set(key(p),nm);const w=where(p);np.push({p,name:nm,w:w.t});if(w.e!=null)edges.push(w.e)}});
+  let yn=null,isNew=false;
+  if(mode===`aux`){yn=auxMap.get(key(fx.T));if(!yn){yn=`Y${++na}`;auxMap.set(key(fx.T),yn);isNew=true}}
+  let html;
+  const n1=nameOf(s.a),n2=nameOf(s.b),npT=np.map(q=>`${q.name} (${q.w})`).join(`, `);
+  if(mode===`connect`)html=`<b>${n1}</b> va <b>${n2}</b> nuqtalari bitta yoqda (<b>${fn}</b>) yotadi. Bir yoqdagi ikki nuqtani tutashtirsak, kesim tekisligining shu yoq bilan kesishish chizig'i hosil bo'ladi. Shuning uchun <b>${n1}${n2}</b> kesmasini o'tkazamiz.`;
+  else if(mode===`aux`){const d=fx.d,fd=faceName(d.fi),ed=fx.e>=0?edgeName(fx.e):null;
+   const CY=t=>`<b style="color:#22d3ee">${t}</b>`,AM=t=>`<b style="color:#fbbf24">${t}</b>`,VI=t=>`<b style="color:#a78bfa">${t}</b>`;
+   html=`<b>1) Tekisliklar.</b> ${CY(fd+` yoq tekisligi`)} (moviy), ${AM(fn+` yoq tekisligi`)} (sariq) va ${VI(`kesim tekisligi`)} (binafsha) — yoqlar tekisligini jismdan tashqariga cheksiz uzaytirib tasavvur qilamiz.<br>`
+   +`<b>2) Ikki yoq tekisligi.</b> ${ed?`Moviy va sariq tekisliklar <b>${ed}</b> qirra (to'g'ri chiziq) bo'ylab kesishadi.`:`Moviy va sariq tekisliklar bitta umumiy to'g'ri chiziq bo'ylab kesishadi.`}<br>`
+   +`<b>3) Yordamchi nuqta.</b> ${VI(`Kesim tekisligi`)} ${CY(fd)} tekisligini <b>${d.names}</b> chizig'i bo'ylab kesadi. ${isNew?`Bu chiziqni davom ettirsak, u ${AM(fn)} tekisligiga ham yetib boradi — uch tekislik bitta <b>${yn}</b> nuqtada uchrashadi (jismdan tashqarida, punktir chiziqlar).`:`<b>${yn}</b> nuqta oldin topilgan: unda uch tekislik uchrashadi.`}<br>`
+   +`<b>4) Iz.</b> ${AM(fn+` yoq tekisligida`)} <b>${nameOf(kn)}</b> va <b>${yn}</b> nuqtalar yotadi — ikki nuqta to'g'ri chiziq aniqlaydi: <b>${nameOf(kn)}${yn}</b> kesim tekisligining ${fn} yoq tekisligi bilan kesishish chizig'i. Uning yoq chegarasigacha bo'lgan qismi yangi nuqtani beradi: <b>${npT}</b>. Kesma: <b>${n1}${n2}</b>.`}
+  else if(mode===`parallel`){const d=done.find(d=>par(d.fi,s.fi));
+   html=`<b>${fn}</b> yoq <b>${faceName(d.fi)}</b> yoqqa <b>parallel</b>. Ikki parallel tekislikni uchinchi tekislik o'zaro <b>parallel to'g'ri chiziqlar</b> bo'ylab kesadi. Shuning uchun <b>${nameOf(kn)}</b> nuqtadan <b>${d.names}</b> ga parallel chiziq o'tkazamiz — u yoq chegarasini <b>${npT}</b> nuqtada kesadi. Hosil bo'lgan kesma: <b>${n1}${n2}</b>.`}
+  else html=kn?`<b>${fn}</b> yoq tekisligi va kesim tekisligi umumiy to'g'ri chiziq bo'ylab kesishadi; <b>${nameOf(kn)}</b> shu chiziqda yotadi. Chiziqni yoq chegarasigacha davom ettiramiz: u <b>${npT}</b> nuqtada chegaraga yetadi. Kesma: <b>${n1}${n2}</b>.`
+   :`<b>${fn}</b> yoqda hali ma'lum nuqta yo'q. Yoq tekisligi va kesim tekisligining kesishish chizig'ini hisoblab, uning yoq chegarasi bilan kesishgan nuqtalarini topamiz: <b>${npT}</b>. Kesma: <b>${n1}${n2}</b>.`;
+  if(mode!==`aux`)html+=`<br><span style="color:var(--mut)">Sariq tekislik — <b>${fn}</b> yoq tekisligi (uzaytirilgan)${mode===`parallel`?`, moviy — unga parallel yoq tekisligi`:``}. Kesim tekisligi sariq tekislikni to'g'ri chiziq bo'ylab kesadi; shu chiziqning yoq ichidagi qismi — kesim tomoni.</span>`;
+  const pdn=mode===`parallel`?done.find(d=>par(d.fi,s.fi)):null;
+  done.push({fi:s.fi,names:n1+n2,a:s.a,b:s.b});
+  const stp={title:`${st.length+1}. ${fn} yoqdagi iz`,face:s.fi,seg:{a:s.a,b:s.b},newPts:np,html};
+  if(pdn)stp.face1=pdn.fi;
+  if(mode===`aux`){const E=fx.e>=0?S.E[fx.e]:null;stp.face1=fx.d.fi;stp.edges=fx.e>=0?[fx.e]:[];
+   stp.aux={p:fx.T,name:yn,l1:near(fx.T,fx.d.a,fx.d.b),ed:E?near(fx.T,S.V[E.a],S.V[E.b]):null,from:kn}}
+  st.push(stp)}
+ const pp=[];for(let a=0;a<done.length;a++)for(let b=a+1;b<done.length;b++)if(par(done[a].fi,done[b].fi)&&len(X(norm(Sb(done[a].b,done[a].a)),norm(Sb(done[b].b,done[b].a))))<1e-3)pp.push(`${done[a].names} ∥ ${done[b].names}`);
+ const nm=sec.poly.map(p=>nameOf(p)||`?`);
+ st.push({title:`${st.length+1}. Kesim ko'pburchagi`,final:true,html:`Hamma izlarni birlashtirsak, yopiq shakl hosil bo'ladi: <b>${nm.join(``)}</b> — <b>${kind3(sec.poly)}</b>.<br>Uning yuzi <b>${fmt(sec.area)}</b> kv. birlik. Bu shakl jismning <b>ichidagi yuza</b>: u jismni ikki bo'lakka ajratadi — <b>${fmt(sec.vol.a)}</b> va <b>${fmt(sec.vol.b)}</b> kub birlik (<b>${(sec.vol.a/sec.vol.tot*100).toFixed(0)}% : ${(sec.vol.b/sec.vol.tot*100).toFixed(0)}%</b>). "Qism" tugmasi bilan bir bo'lagini yashirib, ichini ko'ring.`+(na?`<br><br><b>Yordamchi nuqtalar</b> (${[...auxMap.values()].join(`, `)}) jismdan tashqarida yotadi — ular faqat izlarni topish uchun kerak edi, kesim shaklining uchi emas.`:``)+(pp.length?`<br><b>Tekshirish:</b> parallel yoqlardagi izlar o'zaro parallel: ${pp.join(`, `)} ✓`:``)});
+ return st}
+function stepClose(){stepI=-1;clearTimeout(autoT);autoT=null;const e=$(`#steps3`);if(e)e.style.display=`none`;const a=$(`#stA`);if(a)a.textContent=`▶ Avto`}
+function renderStep(){const s=STEPS[stepI];$(`#stT`).textContent=s.title;$(`#stN`).textContent=(stepI+1)+` / `+STEPS.length;$(`#stH`).innerHTML=s.html;$(`#steps3`).style.display=`block`;$(`#steps3`).scrollTop=0;$(`#stP`).disabled=stepI===0;$(`#stNx`).disabled=stepI===STEPS.length-1}
+function goStep(i){stepI=i;stepT=performance.now();renderStep()}
+function auto(){clearTimeout(autoT);autoT=null;if(stepI<0)return;
+ $(`#stA`).textContent=`⏸ To'xtat`;
+ const tick=()=>{if(stepI>=STEPS.length-1){autoT=null;$(`#stA`).textContent=`↺ Qayta`;return}goStep(stepI+1);autoT=setTimeout(tick,3200)};
+ autoT=setTimeout(tick,200)}
+
+/* ---------- yangilash ---------- */
+function recompute(){if(!solid)return;SEC=section();
+ if(SEC&&!SEC.bad){SEC.vol=volumes(SEC);if(solid.smooth)SEC.sm=smoothInfo(SEC)}
+ STEPS=buildSteps(SEC);
+ if(stepI>=0){if(!STEPS.length)stepClose();else{stepI=Math.min(stepI,STEPS.length-1);renderStep()}}
+ if(hide&&!(SEC&&SEC.poly))hide=0;
+ info();btns()}
+function btns(){$(`#hid`).textContent=`👁 Qism: `+[`bor`,`yuqori yo'q`,`pastki yo'q`][hide];$(`#hid`).classList.toggle(`sel`,hide>0);
+ $(`#unp`).disabled=!pts.length;$(`#cpt`).disabled=!pts.length;$(`#plb`).classList.toggle(`sel`,showPl);$(`#snp`).classList.toggle(`sel`,snap)}
+function secInfo(){let h=`<hr style="border:0;border-top:1px solid var(--line);margin:8px 0"><b style="color:#f472b6">Kesim</b><br>`;
+ if(pts.length<3)return h+`<em>Nuqtalar: ${pts.length} / 3 — kamida 3 ta qirra nuqtasi kerak.</em>`;
+ if(SEC.bad)return h+`<span style="color:#f87171">${SEC.bad}</span>`;
+ h+=`<em>Shakl:</em> ${solid.smooth?SEC.sm.name:kind3(SEC.poly)}<br><em>Yuzi:</em> ${fmt((SEC.sm&&SEC.sm.area)||SEC.area)} kv. birlik<br><em>Bo'laklar:</em> ${fmt(SEC.vol.a)} va ${fmt(SEC.vol.b)} kub birlik`;
+ const bad=SEC.off.map((o,i)=>o?`M${i+1}`:``).filter(Boolean);if(bad.length)h+=`<br><span style="color:#f87171">${bad.join(`, `)} tekislikda emas</span>`;return h}
+function info(){const s=solid,P=s.F.map(f=>f.map(i=>s.V[i])),r=s.r,h=+$(`#hgt`).value;
+ let vol=Math.abs(P.reduce((t,f)=>{for(let i=1;i<f.length-1;i++)t+=D(f[0],X(f[i],f[i+1]));return t},0))/6,ar=P.reduce((t,f)=>t+len(newell(f))/2,0),extra=``;
+ if(type===`cyl`){vol=Math.PI*r*r*h;ar=2*Math.PI*r*(r+h);extra=`<em>Radius:</em> ${r} · <em>Balandlik:</em> ${h}<br><em>Formula:</em> V = πr²h`}
+ else if(type===`cone`){const l=Math.hypot(r,h);vol=Math.PI*r*r*h/3;ar=Math.PI*r*(r+l);extra=`<em>Radius:</em> ${r} · <em>Balandlik:</em> ${h} · <em>Yasovchi:</em> ${fmt(l)}<br><em>Formula:</em> V = πr²h/3`}
+ else if(type===`cfr`){const R1=2.8,r2=1.4,l=Math.hypot(R1-r2,h);vol=Math.PI*h*(R1*R1+R1*r2+r2*r2)/3;ar=Math.PI*(R1*R1+r2*r2+(R1+r2)*l);extra=`<em>Radiuslar:</em> ${R1} va ${r2} · <em>Balandlik:</em> ${h}<br><em>Formula:</em> V = πh(R²+Rr+r²)/3`}
+ else if(type===`sphere`){vol=4/3*Math.PI*r**3;ar=4*Math.PI*r*r;extra=`<em>Radius:</em> ${r}<br><em>Formula:</em> V = 4πr³/3`}
+ else extra=`<em>Uchlar:</em> ${s.V.length} · <em>Qirralar:</em> ${s.E.length} · <em>Yoqlar:</em> ${s.F.length}<br><em>Eyler:</em> ${s.V.length} − ${s.E.length} + ${s.F.length} = ${s.V.length-s.E.length+s.F.length}`;
+ $(`#info3`).innerHTML=`<b>${s.name}</b><br><em>Hajmi:</em> ${fmt(vol)} kub birlik<br><em>To'la sirti:</em> ${fmt(ar)} kv. birlik<br>${extra}`+(secMode||pts.length?secInfo():``)}
+
+/* ---------- proyeksiya ---------- */
+function rot(p){const[x,y,z]=p,a=Math.cos(ry),b=Math.sin(ry),X1=x*a+z*b,Z=-x*b+z*a,cs=Math.cos(rx),sn=Math.sin(rx);return[X1,y*cs-Z*sn,y*sn+Z*cs]}
+function proj(q){const t=stepI>=0,k=Math.min(W,H)/9.5*zm*CAM/(CAM-q[2])*(t?.54:1);return{x:W/2+q[0]*k,y:H*(t?.26:.5)-q[1]*k}}
+const path=P=>{g.beginPath();P.forEach((p,i)=>g[i?`lineTo`:`moveTo`](p.x,p.y));g.closePath()};
+const line=(a,b,col,w,dash)=>{g.setLineDash(dash?[5,5]:[]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.strokeStyle=col;g.lineWidth=w;g.lineCap=`round`;g.stroke();g.setLineDash([])};
+function txt(t,p,col,sz=13){g.font=`700 ${sz}px system-ui`;g.textAlign=`center`;g.textBaseline=`middle`;g.lineWidth=4;g.strokeStyle=cc.bg;g.strokeText(t,p.x,p.y);g.fillStyle=col;g.fillText(t,p.x,p.y)}
+const PINK=`#f472b6`,AMB=`#fbbf24`,PUR=`#a78bfa`;
+function draw(now){const d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ cc={bg:css(`--bg`),b:css(`--b`),mut:css(`--mut`),seg:css(`--seg`),txt:css(`--txt`),a:css(`--a`)};
+ const s=solid,tt=Math.min(1,(now-born)/600),grow=1-Math.pow(1-tt,3),Kc=.4+.6*grow;
+ const Rw=p=>rot(M(p,Kc)),T=p=>proj(Rw(p)),R=s.V.map(Rw);curR=R;
+ const live=stepI<0,ex=(hide||!live)?0:$(`#exp`).value/100*1.8,cur=live?null:STEPS[stepI];
+ const mk=(Q,fi)=>{let q=Q.map(Rw);const nw=newell(q),n=M(nw,1/(len(nw)||1));if(ex)q=q.map(p=>A(p,M(n,ex)));const mid=avg(q);return{q,n,z:mid[2],front:D(n,Sb([0,0,CAM],mid))>0,fi}};
+ full=s.F.map((f,fi)=>mk(f.map(i=>s.V[i]),fi));
+ let list=full;
+ if(hide&&SEC&&SEC.poly){list=[];s.F.forEach((f,fi)=>{const Q=clip(f.map(i=>s.V[i]),SEC.n,SEC.d0,hide===1);if(Q.length>2)list.push(mk(Q,fi))});
+  const cap=mk(hide===1?SEC.poly:[...SEC.poly].reverse(),-1);cap.cap=true;list.push(cap)}
+ const light=norm([-.4,.6,.7]),hi=cur&&cur.face!=null?cur.face:-9,hi1=cur&&cur.face1!=null?cur.face1:-9;
+ const paint=f=>{const P=f.q.map(proj),l=Math.max(0,D(f.n,light));path(P);
+  if(f.cap){g.fillStyle=`rgba(244,114,182,.66)`;g.fill();g.strokeStyle=PINK;g.lineWidth=2.6;g.stroke();return}
+  g.fillStyle=`hsla(${248-l*60},85%,${42+l*28}%,${f.front?.38:.14})`;g.fill();
+  if(f.fi===hi){g.fillStyle=`rgba(251,191,36,.36)`;g.fill();g.strokeStyle=AMB;g.lineWidth=2.6;g.stroke()}
+  else if(f.fi===hi1){g.fillStyle=`rgba(34,211,238,.24)`;g.fill();g.strokeStyle=`#22d3ee`;g.lineWidth=2.2;g.stroke()}
+  else if(s.smooth){g.strokeStyle=`hsla(${248-l*60},85%,60%,.08)`;g.lineWidth=1;g.stroke()}
+  else if(hide){g.setLineDash(f.front?[]:[4,4]);g.strokeStyle=f.front?cc.b:cc.mut;g.lineWidth=f.front?2.2:1;g.stroke();g.setLineDash([])}
+  else if(ex){g.strokeStyle=cc.b;g.lineWidth=2;g.stroke()}};
+ const edge=front=>{if(ex&&!s.smooth)return;s.E.forEach((e,i)=>{const f=e.f.map(k=>full[k].front),vis=f.some(Boolean);if(vis!==front)return;
+  const a=proj(R[e.a]),b=proj(R[e.b]);
+  if(s.smooth){const sil=f.length>1&&f[0]!==f[1];if(!sil&&!s.rim.has(i)){if(secMode&&front&&!hide){g.globalAlpha=.28;line(a,b,cc.b,1);g.globalAlpha=1};return}}
+  line(a,b,front?cc.b:cc.mut,front?2.4:1.3,!front)})};
+ const sorted=[...list].sort((a,b)=>a.z-b.z);
+ sorted.filter(f=>!f.front).forEach(paint);
+ if(!hide)edge(false);
+ /* gorizontal kesim */
+ const cut=$(`#cut`).value/100;
+ if(cut>0&&!hide){const ys=s.V.map(p=>p[1]),y0=Math.min(...ys),y=y0+(Math.max(...ys)-y0)*Math.min(cut,.995),pp=[];
+  for(const e of s.E){const a=s.V[e.a],b=s.V[e.b];if((a[1]-y)*(b[1]-y)<0){const k=(y-a[1])/(b[1]-a[1]);pp.push(A(a,M(Sb(b,a),k)))}}
+  if(pp.length>2){const o=avg(pp);pp.sort((a,b)=>Math.atan2(a[2]-o[2],a[0]-o[0])-Math.atan2(b[2]-o[2],b[0]-o[0]));
+   path(pp.map(T));g.fillStyle=`rgba(52,211,153,.4)`;g.fill();g.strokeStyle=`#34d399`;g.lineWidth=2.2;g.stroke()}}
+ for(const m of segs){const k=Math.min(1,(now-m.t)/500);if(k<=0)continue;const a=T(m.a),b=T(A(m.a,M(Sb(m.b,m.a),k)));
+  line(a,b,cc.seg,2.5);if(k===1&&segs.length<7)txt(len(Sb(m.b,m.a)).toFixed(1),{x:a.x+(b.x-a.x)*.38,y:a.y+(b.y-a.y)*.38},cc.seg)}
+ sorted.filter(f=>f.front).forEach(paint);
+ if(!hide)edge(true);
+ if(cur&&cur.edges)cur.edges.forEach(i=>{const e=s.E[i];line(proj(R[e.a]),proj(R[e.b]),AMB,4.5)});
+
+/* ---- yoq tekisliklari ---- */
+ if(cur&&showFP&&!hide&&!s.smooth&&ex<.01){
+  const fpq=(fi,col,fa)=>{const f=s.F[fi].map(i=>s.V[i]),c=avg(f),n=norm(newell(f)),up=Math.abs(n[1])<.9?[0,1,0]:[1,0,0],u=norm(X(n,up)),v=X(n,u),
+    rr=Math.max(Math.max(...f.map(p=>len(Sb(p,c))))*1.5,cur.aux?len(Sb(cur.aux.p,c))*1.1:0)*(.4+.6*Math.min(1,(now-stepT)/500)),
+    C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>T(A(c,A(M(u,a*rr),M(v,b*rr)))));
+   path(C);g.fillStyle=fa;g.fill();g.setLineDash([7,5]);g.strokeStyle=col;g.lineWidth=1.8;g.stroke();g.setLineDash([])};
+  if(cur.face1!=null)fpq(cur.face1,`#22d3ee`,`rgba(34,211,238,.13)`);
+  if(cur.face!=null)fpq(cur.face,AMB,`rgba(251,191,36,.15)`)}
+ /* ---- kesim yuzasi ---- */
+ const ok=SEC&&SEC.poly&&ex<.01;
+ if(ok&&!hide){
+  const showFill=live||cur.final,k=live?1:Math.min(1,(now-stepT)/900);
+  /* tekislik */
+  if((live&&showPl)||(!live&&stepI>=1)){const r=Math.max(Math.max(...SEC.poly.map(p=>len(Sb(p,SEC.o))))*1.4+.9,(!live&&cur.aux)?len(Sb(cur.aux.p,SEC.o))*1.08:0),kp=live?1:Math.min(1,(now-stepT)/600),rr=r*(.5+.5*kp);
+   const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>T(A(SEC.o,A(M(SEC.u,a*rr),M(SEC.v,b*rr)))));
+   path(C);g.fillStyle=`rgba(124,108,255,${.16*kp})`;g.fill();g.setLineDash([6,5]);g.strokeStyle=`rgba(167,155,255,.8)`;g.lineWidth=1.5;g.stroke();g.setLineDash([])}
+  if(showFill){const P=SEC.poly.map(T);path(P);g.fillStyle=`rgba(244,114,182,${.5*k})`;g.fill();g.strokeStyle=PINK;g.lineWidth=3;g.stroke()}
+  if(!live){let any=false;
+   for(let i=0;i<=stepI;i++){const sp=STEPS[i];if(!sp.seg)continue;const isC=i===stepI,dl=sp.aux?500:0,kk=isC?Math.min(1,Math.max(0,(now-stepT-dl)/800)):1;
+    if(sp.aux){const ax=sp.aux,ka=isC?Math.min(1,(now-stepT)/500):1,pa=T(ax.p);g.globalAlpha=isC?1:.5;
+     const ds=(a,col,w)=>{const p=T(a),q=T(A(a,M(Sb(ax.p,a),ka)));line(p,q,col,w,true)};
+     ds(ax.l1,PUR,2.4);if(ax.ed)ds(ax.ed,`#94a3b8`,2.4);ds(ax.from,PUR,2.4);
+     g.beginPath();g.arc(pa.x,pa.y,6*Math.max(.1,ka),0,7);g.fillStyle=cc.bg;g.fill();g.strokeStyle=PUR;g.lineWidth=2.6;g.stroke();
+     const o=T([0,0,0]),dx=pa.x-o.x,dy=pa.y-o.y,L=Math.hypot(dx,dy)||1;txt(ax.name,{x:pa.x+dx/L*18,y:pa.y+dy/L*18},PUR);g.globalAlpha=1}
+    const a=T(sp.seg.a),b=T(A(sp.seg.a,M(Sb(sp.seg.b,sp.seg.a),kk)));line(a,b,PINK,3.4);
+    if(isC&&kk<1){g.beginPath();g.arc(b.x,b.y,5,0,7);g.fillStyle=`#fff`;g.fill()}
+    if(!isC||kk>=1)sp.newPts.forEach(q=>{const pq=T(q.p),o=T([0,0,0]),dx=pq.x-o.x,dy=pq.y-o.y,L=Math.hypot(dx,dy)||1,pop=isC?Math.min(1,(now-stepT-dl-800)/250):1;
+     g.beginPath();g.arc(pq.x,pq.y,6*Math.max(.1,pop),0,7);g.fillStyle=PINK;g.fill();g.strokeStyle=`#fff`;g.lineWidth=2;g.stroke();txt(q.name,{x:pq.x+dx/L*18,y:pq.y+dy/L*18},PINK)})}}
+  else{SEC.poly.forEach(p=>{if(pts.some(q=>len(Sb(posOf(q),p))<1e-3))return;const q=T(p);g.beginPath();g.arc(q.x,q.y,4,0,7);g.fillStyle=PINK;g.fill();g.strokeStyle=`#fff`;g.lineWidth=1.5;g.stroke()})}
+ }
+ /* ---- uchlar ---- */
+ hits=[];
+ if(!hide&&!s.smooth){const seen=s.V.map((_,i)=>full.some((f,j)=>f.front&&s.F[j].includes(i))),many=s.V.length>12,lab=s.V.length<=26;
+  if(!secMode){s.E.forEach(e=>{const p=M(A(s.V[e.a],s.V[e.b]),.5);hits.push({p,s:T(p),mid:true})})}
+  s.V.forEach((p,i)=>{const q=proj(R[i]);if(!secMode)hits.push({p,s:q});g.beginPath();g.arc(q.x,q.y,many?3.5:5,0,7);g.fillStyle=seen[i]?cc.a:cc.mut;g.fill();g.strokeStyle=`#fff`;g.lineWidth=1.3;g.stroke();
+   if(lab){const o=proj([0,0,0]),dx=q.x-o.x,dy=q.y-o.y,L=Math.hypot(dx,dy)||1,off=many?12:16;txt(LET[i],{x:q.x+dx/L*off,y:q.y+dy/L*off},cc.txt,many?11:13)}})}
+ else if(!secMode&&s.axis){[...s.axis,[0,0,0]].forEach(p=>hits.push({p,s:T(p)}));
+  if(s.r){const pp=[...s.axis,[0,0,0],...ring(8,s.r,type===`sphere`?0:s.axis[0][1])];hits=[];pp.forEach(p=>{const q=T(p);hits.push({p,s:q});g.beginPath();g.arc(q.x,q.y,4,0,7);g.fillStyle=cc.a;g.fill()})}}
+ if(sel&&!secMode){const q=T(sel);g.beginPath();g.arc(q.x,q.y,10+Math.sin(now/200)*3,0,7);g.strokeStyle=cc.seg;g.lineWidth=2.5;g.stroke()}
+ /* ---- foydalanuvchi nuqtalari ---- */
+ ptHit=[];const o0=T([0,0,0]);
+ pts.forEach((p,i)=>{const q=T(posOf(p)),bad=SEC&&SEC.off&&SEC.off[i];ptHit.push(q);
+  g.beginPath();g.arc(q.x,q.y,11+Math.sin(now/260+i)*1.5,0,7);g.strokeStyle=bad?`#f87171`:AMB;g.lineWidth=2;g.stroke();
+  g.beginPath();g.arc(q.x,q.y,6.5,0,7);g.fillStyle=bad?`#f87171`:AMB;g.fill();g.strokeStyle=`#fff`;g.lineWidth=2;g.stroke();
+  const dx=q.x-o0.x,dy=q.y-o0.y,L=Math.hypot(dx,dy)||1;txt(`M${i+1}`,{x:q.x+dx/L*25,y:q.y+dy/L*25},bad?`#f87171`:AMB,14)})}
+const same=(a,b)=>len(Sb(a,b))<.01;
+function addSeg3(a,b,delay=0){if(same(a,b)||segs.some(s=>same(s.a,a)&&same(s.b,b)||same(s.a,b)&&same(s.b,a)))return false;segs.push({a,b,t:performance.now()+delay});return true}
+function loop(t){if(document.body.classList.contains(`d3`)){const r=$(`#stage3`).getBoundingClientRect(),d=devicePixelRatio||1;
+ if(r.width!==W||r.height!==H){W=r.width;H=r.height;c.width=W*d;c.height=H*d}
+ if(spin&&!ptr.size)ry+=.004;draw(t)}requestAnimationFrame(loop)}
+
+/* ---------- boshqaruv ---------- */
+const ptr=new Map();let start=null,moved=false,pd=0;
+const xy=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const two=()=>{const[a,b]=[...ptr.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const snapT=t=>snap&&!solid.smooth?Math.round(t*10)/10:t;
+function onEdge(p,ei){const e=solid.E[ei],a=proj(curR[e.a]),b=proj(curR[e.b]),dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;
+ const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L2));return{t,d:Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)}}
+function nearEdge(p){let best=null,bd=24;solid.E.forEach((e,i)=>{if(!e.f.some(k=>full[k]&&full[k].front))return;const r=onEdge(p,i);if(r.d<bd){bd=r.d;best={e:i,t:snapT(r.t)}}});return best}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const p=xy(e);ptr.set(e.pointerId,p);
+ if(ptr.size===1){start=p;moved=false;dragI=null;
+  if(secMode){const i=ptHit.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<22);if(i>=0)dragI=i}}
+ else{pd=two();moved=true;dragI=null}};
+c.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const p=xy(e);ptr.set(e.pointerId,p);
+ if(ptr.size>1){const n=two();zm=Math.max(.4,Math.min(2.5,zm*n/(pd||n)));pd=n;return}
+ if(dragI!==null){moved=true;const q=pts[dragI];if(q){const t=snapT(onEdge(p,q.e).t);if(t!==q.t){q.t=t;recompute()}}return}
+ if(Math.hypot(p.x-start.x,p.y-start.y)>7)moved=true;
+ if(moved){ry+=(p.x-o.x)*.01;rx=Math.max(-1.5,Math.min(1.5,rx+(p.y-o.y)*.01))}};
+c.onpointerup=e=>{ptr.delete(e.pointerId);if(dragI!==null){dragI=null;return}if(moved||ptr.size)return;const p=xy(e);
+ if(secMode){if(hide)return toast(`Nuqta qo'yish uchun avval yashirilgan qismni qaytaring`);
+  const h=nearEdge(p);if(!h)return toast(`Jismning qirrasiga bosing`);
+  if(pts.length>=6)return toast(`Ko'pi bilan 6 ta nuqta`);
+  if(pts.some(q=>q.e===h.e&&Math.abs(q.t-h.t)<.01))return toast(`Bu nuqta bor`);
+  pts.push(h);recompute();if(pts.length===3&&SEC&&!SEC.bad)toast(`Kesim hosil bo'ldi! "Qanday yasaldi?" ni bosing`);return}
+ const near=l=>{let b=null,d=22;l.forEach(h=>{const x=Math.hypot(h.s.x-p.x,h.s.y-p.y);if(x<d){d=x;b=h}});return b};
+ const h=near(hits.filter(h=>!h.mid))||near(hits);
+ if(!h){sel=null;return}
+ if(!sel){sel=h.p;toast(`Ikkinchi nuqtani bosing`)}else{if(!same(sel,h.p)&&!addSeg3(sel,h.p))toast(`Bu kesma bor`);sel=null}};
+c.onpointercancel=e=>{ptr.delete(e.pointerId);dragI=null};
+c.onwheel=e=>{e.preventDefault();zm=Math.max(.4,Math.min(2.5,zm*(e.deltaY<0?1.1:1/1.1)))};
+
+$(`#solids`).innerHTML=Object.entries(TYPES).map(([k,v])=>`<button data-s="${k}">${v[0]}</button>`).join(``);
+$$(`#solids button`).forEach(b=>b.onclick=()=>make(b.dataset.s));
+$(`#hgt`).oninput=()=>make(type,true);
+function setMode(m){secMode=m;sel=null;$(`#mdSeg`).classList.toggle(`sel`,!m);$(`#mdSec`).classList.toggle(`sel`,m);$(`#secbox`).style.display=m?`block`:`none`;
+ $(`#hint3`).textContent=m?`Qirraga bosing: nuqta · nuqtani sudrang: qirra bo'ylab suring · bo'sh joyda sudrang: aylantirish`:`Suring: aylantirish · 2 ta nuqtani bosing: kesma`;
+ if(m){spin=false;$(`#spin`).classList.remove(`sel`);toast(`Jism qirrasiga bosib nuqta qo'ying`)}info()}
+$(`#mdSeg`).onclick=()=>setMode(false);$(`#mdSec`).onclick=()=>setMode(true);
+$(`#unp`).onclick=()=>{pts.pop();recompute()};
+$(`#cpt`).onclick=()=>{pts=[];hide=0;stepClose();recompute()};
+$(`#plb`).onclick=()=>{showPl=!showPl;btns()};
+$(`#snp`).onclick=()=>{snap=!snap;btns();toast(snap?`Nuqtalar 0.1 qadam bilan yopishadi`:`Nuqtalar erkin suriladi`)};
+$(`#hid`).onclick=()=>{if(!(SEC&&SEC.poly))return toast(`Avval 3 ta nuqta qo'ying`);if(stepI>=0)stepClose();hide=(hide+1)%3;btns()};
+$(`#how`).onclick=()=>{if(stepI>=0)return stepClose();if(!STEPS.length)return toast(SEC&&SEC.bad?SEC.bad:`Avval qirralarga 3 ta nuqta qo'ying`);hide=0;spin=false;$(`#spin`).classList.remove(`sel`);goStep(0);btns()};
+$(`#stX`).onclick=stepClose;
+$(`#stPl`).onclick=()=>{showFP=!showFP;$(`#stPl`).classList.toggle(`sel`,showFP)};
+$(`#stP`).onclick=()=>{clearTimeout(autoT);autoT=null;$(`#stA`).textContent=`▶ Avto`;if(stepI>0)goStep(stepI-1)};
+$(`#stNx`).onclick=()=>{clearTimeout(autoT);autoT=null;$(`#stA`).textContent=`▶ Avto`;if(stepI<STEPS.length-1)goStep(stepI+1)};
+$(`#stA`).onclick=()=>{if(autoT){clearTimeout(autoT);autoT=null;$(`#stA`).textContent=`▶ Avto`;return}if(stepI>=STEPS.length-1)goStep(0);auto()};
+function sample(){const E=solid.E.length;let best=null;
+ for(let k=0;k<60;k++){const a=[0,0,0].map(()=>({e:Math.floor(Math.random()*E),t:[.25,.5,.75][Math.floor(Math.random()*3)]}));
+  if(new Set(a.map(x=>x.e)).size<3)continue;pts=a;const sc=section();if(!sc||sc.bad)continue;const n=sc.poly.length;
+  if(!best||n>best.n){best={n,a};if(n>=(solid.smooth?8:5))break}}
+ pts=best?best.a:[];hide=0;recompute()}
+$(`#smp`).onclick=()=>{if(!secMode)setMode(true);sample();toast(`Namuna nuqtalar qo'yildi. Ularni sudrab ko'ring`)};
+$(`#dg`).onclick=()=>{const s=solid;if(s.smooth)return toast(`Egri sirtli jismda diagonal yo'q`);
+ const together=(i,j)=>s.F.some(f=>f.includes(i)&&f.includes(j));let d=0,any=false;
+ for(let i=0;i<s.V.length;i++)for(let j=i+1;j<s.V.length;j++)if(!together(i,j)){any=true;if(addSeg3(s.V[i],s.V[j],d))d+=60}
+ if(!d)toast(any?`Allaqachon chizilgan`:`Bu jismda fazoviy diagonal yo'q`)};
+$(`#ax`).onclick=()=>{if(!solid.axis)return toast(`Piramida, prizma yoki aylanma jismni tanlang`);if(!addSeg3(...solid.axis))toast(`Allaqachon chizilgan`)};
+$(`#clr3`).onclick=()=>{segs=[];sel=null;$(`#cut`).value=0;$(`#exp`).value=0};
+$(`#spin`).onclick=()=>{spin=!spin;$(`#spin`).classList.toggle(`sel`,spin)};
+function from2d(pyr){const s=S.shapes[S.shapes.length-1];if(!s)return toast(`Avval 2D bo'limida shakl chizing`);
+ const P=s.pts.map(pos),o={x:P.reduce((a,p)=>a+p.x,0)/P.length,y:P.reduce((a,p)=>a+p.y,0)/P.length};
+ const m=Math.max(...P.map(p=>Math.hypot(p.x-o.x,p.y-o.y))),k=Math.min(1/40,3.5/m);
+ base2d={pyr,pts:P.map(p=>[(p.x-o.x)*k,0,(p.y-o.y)*k])};make(`my`);toast(`2D shaklingiz 3D bo'ldi!`)}
+$(`#pr`).onclick=()=>from2d(false);$(`#py`).onclick=()=>from2d(true);
+$(`#mode3`).onclick=()=>{const on=document.body.classList.toggle(`d3`);$(`#mode3`).textContent=on?`2D`:`3D`};
+window.G3={add:(e,t)=>{pts.push({e,t});recompute()},clear:()=>{pts=[];recompute()},get SEC(){return SEC},get STEPS(){return STEPS},make,sample,edge:(a,b)=>solid.E.findIndex(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)),get n(){return solid.E.length},go:goStep,hide:v=>{hide=v;btns()},get solid(){return solid}};
+make(`cube`);requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
